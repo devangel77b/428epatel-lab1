@@ -1,0 +1,764 @@
+\documentclass{report}
+\usepackage{graphicx} % Required for inserting images
+%\usepackage{orcidlink} % comment out in drafting
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{amsfonts}
+\usepackage{comment}
+\usepackage{appendix}
+\usepackage{indentfirst}
+\usepackage{amsthm}
+\usepackage{pgfplots}
+\usepackage{cancel}
+\usepackage{tableof}
+\usepackage{siunitx}
+%\usepackage{biblatex}
+\usepackage[utf8]{inputenc} % For direct UTF-8 input
+\usepackage[T1]{fontenc}
+
+% graphing stuff
+\usepackage{tikz}
+\usepgfplotslibrary{fillbetween}
+\pgfplotsset{compat=1.18}
+
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+
+%\newtheorem{conjecture}[theorem]{Conjecture}
+%\newtheorem{sublemma}[lemma]{Sublemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{convention}[theorem]{Convention}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{heuristic}[theorem]{Heuristic}
+\newtheorem{scholium}[theorem]{Scholium}
+\newtheorem{etymology}[theorem]{Etymology}
+\newtheorem{axiom}[theorem]{Axiom}
+\newcommand{\der}[1]{\frac{d}{d{#1}}}
+\newcommand{\Der}[2]{\frac{d{#2}}{d{#1}}}
+\newcommand{\serr}{R^2}
+\newcommand{\pd}[1]{\frac{\partial}{\partial{#1}}}
+\newcommand{\pd}[2]{\frac{\partial{#2}}{\partial{#1}}}
+\newcommand{\pdx}{\pd{x}}
+\newcommand{\Pdx}[1]{\frac{\partial^{#1}}{\partial^{#1}x}} 
+\newcommand{\tet}[2]{{}^{#2}#1}
+\DeclareSIUnit{\inch}{in}
+\DeclareSIUnit{\pound}{lbf}
+\DeclareSIUnit{\slug}{slug}
+\DeclareSIUnit{\slinch}{slin}
+\bibliographystyle{plain}
+\begin{document}
+\title{Launch Angle's Effect on Projectile Trajectory Concavity}
+%\author{Eshaan B. Patel\thanks{
+%ORCID: \orcidlink{0009-0003-8149-5673}0009-0003-8149-%5673}}
+\date{16 October 2026}
+\maketitle
+\begin{comment}
+\section{Cover Letter}
+To Whom It May Concern:\\
+The relationship between a projectile's angle at launch and its trajectory's curvature is empirically tested using polynomial regressions, statistical tests, and established projectile motion equations. This was done with a marble launcher, Desmos, and Google Sheets.\\
+Sincerely,\\
+Esha Patel\\
+$11^\underline{\text{th}}$ grade student in S\&E
+\subsection{AI Checks}
+Images have herebelow been provided of the three AI checks I did on this entire paper via GPTZero.
+\begin{figure}
+    \centering
+    \includegraphics[width=0.25\linewidth]{aicheck/Screenshot 2026-10-16 at 1.17.53 AM.png}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.25\linewidth]{aicheck/Screenshot 2026-10-16 at 1.17.46 AM.png}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.25\linewidth]{aicheck/Screenshot 2026-10-16 at 1.17.38 AM.png}
+\end{figure}
+\newpage
+\end{comment}
+
+
+\begin{abstract}
+    In the experiment, the relationship between a marble's launch angle and its trajectory's concavity was investigated. Six launch angles between \qty{0}{\degree} and \qty{45}{\degree} were twice tested at five horizontal distances away from the launch point, whereat the marble's height upon hitting a barrier was meted. Polynomial regression models between degrees 1 and 5 were withmeted to find the one best representing the observed trajectories; statistical testing indicated degree 2 to be more optimal, agreeing with the theoretical parabolic trajectories derived through kinematics. However, the theoretical models' sunderness to the empirical measurements betokened limitations in the experimental setup.
+\end{abstract}
+
+\newpage
+\section{Introduction}
+Projectiles have been used by humans for almost as long as they have existed~\cite{projectilehistorydenny} in various forms, be they rocks, bullets, arrows, or cannonballs. In military strategy, it is vital that the precise landing point of a cannonball be systematically calculable, lest an attacker's prospective attack fail at hitting its intended target.\\
+
+Should we ignore air resistance, the trajectory in Cartesian coordinates in relation to time of a projectile launched from $\overrightarrow{r_0}=\langle x_0,y_0 \rangle$ at angle $\theta$ at a velocity $\overrightarrow{v_0}=\langle v_{0},v_{0}\rangle$ and no horizontal acceleration on a planet whereon the constant downward acceleration due to gravity is $\overrightarrow{a}=\langle0,\qty{-386}{\inch\cdot\si{\second}^{-2}}\rangle$ can be calculated through calculus as follows:
+
+
+$
+    \overrightarrow{a}(t)=\overrightarrow{a_0}=\langle0,-386\rangle\\
+    \overrightarrow{v}(t)=\langle v_{0}\cos(\theta),-386t+v_{0}\sin(\theta)\rangle\\
+    \overrightarrow{r}(t)=\langle v_{0}\cos(\theta)t+x_0,-193t^2+v_{0}\sin(\theta)t+y_0\rangle\\
+$
+
+Should the precise time lack calculatory importance, $t$ can be expressed in terms of $x$, whereafter we can substitute to obtain position $\overrightarrow{r}$ as a function of horizontal position $x$.
+
+$
+    v\cos(\theta)t+x_0=x\\
+    t=\frac{x-x_0}{v_{0}\cos(\theta)}\\
+    \overrightarrow{r}=\langle x, -193(\frac{x-x_0}{v_{0}\cos(\theta)})^2+v_{0}\sin(\theta)(\frac{x-x_0}{v_{0}\cos(\theta)})+y_0 \rangle\\
+    \overrightarrow{r}=\langle x,-193\sec^2(\theta)(\frac{x-x_0}{v_{0}})^2+v_{0}\tan(\theta)\frac{x-x_0}{v_{0}}+y_0 \rangle\\
+$
+
+Should $u=\frac{x-x_0}{v_{0}}$, substitution helps solve for when the y-coordinate becomes zero, i.e., when the projectile lands. (The quadratic formula forgoes the $\pm$ for $+$, sith naught relevance hereto is borne by negative time.)
+
+$
+    0=-193\sec^2(\theta)u^2+v_{0}\tan(\theta)u+y_0\\
+    u=\frac{-v_{0}\tan(\theta)+\sqrt{v_{0}^2\tan^2(\theta)+772y_0\sec^2(\theta)}}{-386\sec^2(\theta)}
+    \\\boxed{
+        x=uv_{0}+x_0
+    }
+$
+
+I hypothesise that under interval $[\qty{0}{\degree},\qty{90}{\degree}]$, higher launch angle bears direct correlation to the trajectory's concavity.\\
+
+
+All lengths are in inches (in). All angles are in degrees (\si{\degree}). Herein, the inch (\si{\inch})-poundforce (\si{\pound})-second (\si{\second}) system of units has been used.
+
+\section{Methods and Materials}
+
+\subsection{Procedure}
+
+The beginning setup had the launcher's screw set at a thenceforth-constant \qty{2}{\inch} behind the launch point; it was a constant \qty{3.75}{\inch} above the table. For the time being, the launcher was set to \qty{0}{\degree}. Masking tape was used to secure to a textbook a sheet of paper and a metre stick; some more was used to hold the book shut such that its potential opening be forestalled. Another metre stick was laid upon the table parallel to the launcher, its zero line situated right beneath the launcher's tip; the metre stick and the book therefore needed to be slightly nudged whensoever the launch angle was changed.
+
+The book's metre stick's zero line was to touch the textbook's bottom edge. The textbook was to be at least \qty{2}{\inch} thick. The purpose for the paper taped atop the textbook was to prevent damage to its cover.\\
+
+All launches were done with two clicks of the launcher; this was in an attempt to ensure that there be as few confounding variables as possible.\\
+
+The six launch angles tested were \qtylist{0;10;20;30;40;45}{\degree}. An additional set of trials was originally planned to be done for a \qty{-10}{\degree} launch angle, but as it was very difficult to mete the height hit at due to the extremely brief amount of time between launch and impact.\\
+
+The textbook was stood up in portrait orientation using two metal book stands, such that the end of the metre stick that lay on the table perpendicularly forelie it.\\
+
+For each launch angle, five distances from the screw, \qtylist{8.5;17;25.5;34;42.5}{\inch}, denoted \textbf{Nearest}, \textbf{Near}, \textbf{Mid}, \textbf{Far}, and \textbf{Farthest}, respectively, were tested whereat the book would be placed such that the front cover line up with the line on the lain-down metre stick.\\
+
+For each distance tested for each launch angle, two trials were done with identical settings. In each trial, the height on the paper whereat the marble hit was recorded; have the marble landed before reaching the paper, however far before the screw it landed was recorded.\\
+
+\subsection{Analysis}
+
+All statistical analysis and calculations were done in Desmos using its inbuilt functions.\\
+
+The launch angle $\theta$ and the corresponding heights collected from different distances before the launcher were tabled, wherewith polynomial regression models up to degree 5 were made. One-sample T-tests were used in order to rule out models whose leading coefficient was too close to zero, which would imply that the highest order term not contribute much and therefore be negligible; these tests let the optimal regression model with the least barely-contributing terms be picked for the next stage.\\
+
+Thereafter, the regression parameter(s) for the best regression model was/were graphed relative to angle.
+
+\subsection{Mathematics}
+
+\begin{proposition}
+    For a launch angle $\theta$, the height $h_i(\theta)$ whereat the marble exited the barrel is $\qty{3.75}{\inch}+\sin(\theta)\cdot\qty{2}{\inch}$.
+\end{proposition}
+\begin{proof}
+    We know the following:
+    \begin{itemize}
+        \item The pivot point (the screw) is at a constant $\qty{3.75}{\inch}$ above the table.
+        \item The pivot point (the screw) is $\qty{2}{\inch}$ behind the barrel's exit point.
+        \item The barrel is a straight line in shape.
+    \end{itemize}
+    That given, let the setup be drawn:\\
+    \begin{tikzpicture}
+        \draw[step=1cm,lightgray,ultra thin] (-1,-1) grid (4,6);
+        %\foreach \x in {-1,0,1,2,3,4,5,6,7,8,9}
+        %   \draw (\x cm,1pt) -- (\x cm,-1pt) node[anchor=north] {$\x$};
+        \foreach \y in {0,1,2,3,4}
+            \draw (1pt,\y cm) -- (-1pt,\y cm) node[anchor=east] {$\y$};
+        %point B
+        \fill (0,0) circle (2pt);
+        \node at (0,-0.25) {\textbf{B}};
+        %point S
+        \fill (0,3.75) circle (2pt);
+        \node at (-0.25,3.75) {\textbf{S}};
+        %segment BS
+        \draw (0,0) -- (0,3.75);
+        %point A
+        \fill (3,5) circle (2pt);
+        \node at (3,5.25) {\textbf{A}};
+        %point R
+        \fill (3,3.75) circle (2pt);
+        \node at (3.25,3.75) {\textbf{R}};
+        %point E
+        \fill (3,0) circle (2pt);
+        \node at (3,-0.25) {\textbf{E}};
+        %triangle ARS and segment RE
+        \draw (3,3.75) -- (0,3.75) -- (3,5) -- (3,0);
+        % angle \theta
+        \node at (0.5,3.875) {$\theta$};
+        % angle ARS
+        \draw (3,4) -- (2.75,4) -- (2.75,3.75);
+        % length of SA
+        \node at (1.5,4.595) {\qty{2}{\inch}};
+    \end{tikzpicture}\\
+    Let $h_i(\theta):=AE$. Since $RE=\qty{3.75}{\inch}$, $h_i(\theta)=RE+AR=AR+\qty{3.75}{\inch}$.\\
+    Since we already know that $\measuredangle ARS=\qty{90}{\degree}$ and $AS=\qty{2}{\inch}$, we can use the Law of Sines:\\
+    $
+        \frac{AS}{\sin(\measuredangle ARS)}=\frac{AR}{\sin(\theta)}\\
+        \frac{\qty{2}{\inch}}{1}=\frac{AR}{\sin(\theta)}\\
+        \sin(\theta)\cdot\qty{2}{\inch}=AR\\
+    $
+    Since $h_i(\theta)=AR+\qty{3.75}{\inch}$, $h_i(\theta)=\qty{3.75}{\inch}+\sin(\theta)\cdot\qty{2}{\inch}$.
+\end{proof}
+
+\begin{heuristic}
+    Assume that discontinuities never be borne by the spatial derivative of vertical position with respect to horizontal position.
+\end{heuristic}
+
+\begin{definition}
+    Define set $S:=\{f:f\in C^1(\mathbb{R},\mathbb{R})\wedge f(0)=h_i(0)\wedge\forall a[a\le0\implies f'(a)=\tan(\theta)]\}$.\\
+    Define function $T:[\qty{0}{\degree},\qty{90}{\degree}]\rightarrow\mathcal{F}$ such that $\mathcal{F}\in S$.
+    The $\tan(\theta)$ follows from the angle whereat the projectile gets launched.
+\end{definition}
+
+\begin{definition}
+    Define $P(x,\theta,q_2\dots q_n):=h_i(\theta)+\tan(\theta)x+\begin{cases}0,\quad x\in(-\infty,0]\\\sum_{k=2}^nq_kx^k,\quad x\in(0,\infty)\end{cases}$ for $n\in\mathbb{N}$.
+\end{definition}
+
+\begin{lemma}
+    $P\in S$ for constant $q,\theta$.
+\end{lemma}
+\begin{proof}
+    Ensure both branches' continuity remain at $x=0$:\\
+    $
+        \lim_{x\rightarrow0^-} P(x,q_2\dots q_n,\theta)=P(0,q_2\dots q_n,\theta)=h_i(\theta)+\tan(\theta)(0)=h_i(\theta)\\
+        \lim_{x\rightarrow0^+} P(x,q,\theta)=h_i(\theta)+\tan(\theta)(0)+\sum_{k=2}^nq_k(0)^k=h_i(\theta)\\
+    $
+    Forsooth $P(0,q_2,\theta)=3.75$.\\
+    Take the derivative at $x=0$:
+    $
+        \lim_{x\rightarrow0^-}\pd{x}{P}=\lim_{x\rightarrow0^-}\tan(\theta)x=\tan(\theta)(0)=0\\
+        \lim_{x\rightarrow0^+}\pd{x}{P}=\lim_{x\rightarrow0^+}2qx+\tan(\theta)x=2q(0)+\tan(\theta)(0)+\sum_{k=2}^nq_k(0)^k=h_i(\theta)=0\\
+    $
+    Since $\pd{x}{P}$ exists, and since $P\iff x\in\mathbb{R}$, $P\in C^1(\mathbb{R},\mathbb{R})$.\\
+    Take the derivative whensoever $x<0$:\\
+    $
+        \pd{x}{P},x<0=\der{x}(3.75+\tan(\theta)x)=\tan(\theta)\\
+    $
+    Indeed $\pd{x}{P}=\tan(\theta)$.\\
+    Since all conditions are met, $P\in S$.
+\end{proof}
+
+\begin{definition}
+    For constant $\theta$, define regression $\hat{y}_n\sim P(x,\theta,q_2\dots q_n)$, whereof the set of regression parameters would be $\bigcup_{k=2}^n\{q_k\}$.
+\end{definition}
+
+Regression parameters and $\serr$s are provided to four significant digits. Scientific notation is used whensoever a scalar's magnatude is not in $(10^{-5},10^5)$.\\
+
+\section{Results}
+
+All distances are in inches unless otherwise noted.\\
+\begin{table}
+    \centering
+    \begin{tabular}{
+        S[table-format=2.0]|
+        S[table-format=2.1]||
+        S[table-format=2.3]|
+        S[table-format=2.3]||
+        [table-format=2.4]
+    }
+        \multicolumn{1}{c}{\textbf{Angle}} &
+        \multicolumn{1}{c}{\textbf{Distance}} &
+        \multicolumn{1}{c}{\textbf{Trial 1 Height}} &
+        \multicolumn{1}{c}{\textbf{Trial 2 Height}} &
+        \multicolumn{1}{c}{\textbf{90\% Conf. Intvl.}} \\
+        \multicolumn{1}{c}{(\si{\degree})} &
+        \multicolumn{1}{c}{(\si{\inch})} &
+        \multicolumn{1}{c}{(\si{\inch})} &
+        \multicolumn{1}{c}{(\si{\inch})} &
+        \multicolumn{1}{c}{(\si{\inch})} \\
+        \hline
+        0&8.500&4.000&4.125&$4.0625\pm0.3946$\\
+        \hline
+        10&8.500&5.250&6.000&$5.6250\pm2.368$\\
+        \hline
+        20&8.500&5.750&6.125&$5.9375\pm1.184$\\
+        \hline
+        30&8.500&6.250&7.000&$6.6250\pm2.368$\\
+        \hline
+        40&8.500&8.375&7.500&$7.938\pm2.762$\\
+        \hline
+        45&8.500&9.000&8.750&$8.875\pm0.7892$\\
+    \end{tabular}
+    \caption{\textbf{Nearest} Trials' Metings (\qty{8.5}{\inch} before screw)}
+    \label{tab:nearesttable}
+\end{table}
+\begin{table}
+    \centering
+    \begin{tabular}{
+        S[table-format=2.0]|
+        S[table-format=2.1]||
+        S[table-format=2.3]|
+        S[table-format=2.3]||
+        [table-format=2.4]
+    }
+        \multicolumn{1}{c}{\textbf{Angle}} &
+        \multicolumn{1}{c}{\textbf{Distance}} &
+        \multicolumn{1}{c}{\textbf{Trial 1 Height}} &
+        \multicolumn{1}{c}{\textbf{Trial 2 Height}} &
+        \multicolumn{1}{c}{\textbf{Mean Height}} \\
+        \multicolumn{1}{c}{(\si{\degree})} &
+        \multicolumn{1}{c}{(\si{\inch})} &
+        \multicolumn{1}{c}{(\si{\inch})} &
+        \multicolumn{1}{c}{(\si{\inch})} &
+        \multicolumn{1}{c}{(\si{\inch})} \\
+        \hline
+        0&17&1.75&3&$2.375\pm3.946$\\
+        \hline
+        10&17&6&6.25&$6.125\pm0.7892$\\
+        \hline
+        20&17&7&7.125&$7.0625\pm0.3946$\\
+        \hline
+        30&17&8.75&8.5&$8.625\pm0.7892$\\
+        \hline
+        40&17&9.5&10.5&$10.25\pm3.157$\\
+        \hline
+        45&17&10&10.625&$10.3125\pm1.973$\\
+    \end{tabular}
+    \caption{\textbf{Near} Trials' Metings (\qty{17}{\inch} before screw)}
+    \label{tab:neartable}
+\end{table}
+\begin{table}
+    \centering
+    \begin{tabular}{
+        S[table-format=2.0]|
+        S[table-format=2.1]||
+        S[table-format=2.3]|
+        S[table-format=2.3]||
+        [table-format=2.4]
+    }
+        \multicolumn{1}{c}{\textbf{Angle}} &
+        \multicolumn{1}{c}{\textbf{Distance}} &
+        \multicolumn{1}{c}{\textbf{Trial 1 Height}} &
+        \multicolumn{1}{c}{\textbf{Trial 2 Height}} &
+        \multicolumn{1}{c}{\textbf{Mean}} \\
+        \multicolumn{1}{c}{(\si{\degree})} &
+        \multicolumn{1}{c}{(\si{\inch})} &
+        \multicolumn{1}{c}{(\si{\inch})} &
+        \multicolumn{1}{c}{(\si{\inch})} &
+        \multicolumn{1}{c}{(\si{\inch})} \\
+        \hline
+        0&25.5&0.5&0&$0.25\pm1.579$\\
+        \hline
+        10&25.5&4.75&4&$4.375\pm2.368$\\
+        \hline
+        20&25.5&5.0625&6.5&$5.78125\pm4.538$\\
+        \hline
+        30&25.5&12.125&9.75&$10.9375\pm7.498$\\
+        \hline
+        40&25.5&12.5&13.25&$12.875\pm2.368$\\
+        \hline
+        45&25.5&16.125&16.5&$16.3125\pm1.184$\\
+    \end{tabular}
+    \caption{\textbf{Mid} Trials' Metings (\qty{25.5}{\inch} before screw)}
+    \label{tab:midtable}
+\end{table}
+\begin{table}
+    \centering
+    \begin{tabular}{
+        S[table-format=2.0]|
+        S[table-format=2.1]||
+        S[table-format=2.3]|
+        S[table-format=2.3]||
+        [table-format=2.4]
+    }
+        \multicolumn{1}{c}{\textbf{Angle}} &
+        \multicolumn{1}{c}{\textbf{Distance}} &
+        \multicolumn{1}{c}{\textbf{Trial 1 Height}} &
+        \multicolumn{1}{c}{\textbf{Trial 2 Height}} &
+        \multicolumn{1}{c}{\textbf{Mean Height}} \\
+        \multicolumn{1}{c}{(\si{\degree})} &
+        \multicolumn{1}{c}{(\si{\inch})} &
+        \multicolumn{1}{c}{(\si{\inch})} &
+        \multicolumn{1}{c}{(\si{\inch})} &
+        \multicolumn{1}{c}{(\si{\inch})} \\
+        \hline
+        0&30&0&0&$0\pm0$\\
+        \hline
+        10&34&0.5&1&$0.75\pm1.578$\\
+        \hline
+        20&34&3.25&4&$3.625\pm2.368$\\
+        \hline
+        30&34&6&5.25&$5.625\pm2.368$\\
+        \hline
+        40&34&8.875&8.5&$8.6875\pm1.184$\\
+        \hline
+        45&34&10&10.25&$10.125\pm0.7892$\\
+    \end{tabular}
+    \caption{\textbf{Far} Trials' Metings (\qty{34}{\inch} before screw)}
+    \label{tab:fartable}
+\end{table}
+
+\begin{table}
+    \centering
+    \resizebox{\textwidth}{!}{%
+        \begin{tabular}{
+            S[table-format=2.0]||
+            S[table-format=2.1]|
+            S[table-format=2.3]||
+            S[table-format=2.3]|
+            S[table-format=2.3]||
+            S[table-format=2.3]|
+            S[table-format=2.4]
+        }
+            \multicolumn{1}{c}{\textbf{Angle}} &
+            \multicolumn{1}{c}{\textbf{Trial 1 Distance}} &
+            \multicolumn{1}{c}{\textbf{Trial 1 Height}} &
+            \multicolumn{1}{c}{\textbf{Trial 2 Distance}} &
+            \multicolumn{1}{c}{\textbf{Trial 2 Height}} &
+            \multicolumn{1}{c}{\textbf{Mean Distance}} &
+            \multicolumn{1}{c}{\textbf{Mean Height}} \\
+            \multicolumn{1}{c}{(\si{\degree})} &
+            \multicolumn{1}{c}{(\si{\inch})} &
+            \multicolumn{1}{c}{(\si{\inch})} &
+            \multicolumn{1}{c}{(\si{\inch})} &
+            \multicolumn{1}{c}{(\si{\inch})} &
+            \multicolumn{1}{c}{(\si{\inch})} &
+            \multicolumn{1}{c}{(\si{\inch})} \\
+            \hline
+            0&19&0&39&0&29&0\\
+            \hline
+            10&38&0&35&0&36.5&0\\
+            \hline
+            20&38.5&0&42.5&3&40.5&1.5\\
+            \hline
+            30&42.5&1.5&42.5&4.25&42.5&2.875\\
+            \hline
+            40&42.5&6&42.5&8&42.5&7\\
+            \hline
+            45&42.5&8&42.5&10&42.5&9\\
+        \end{tabular}%
+    }
+    \caption{\textbf{Farthest} Trials' Metings (\qty{42.5}{\inch} before screw)}
+    \label{tab:farthesttable}
+\end{table}
+
+The data is plotted below with a quadratic regression applied:\\
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{quadreg.png}
+    \caption{Launch Angle versus Trajectory, \textit{wherein Trial 1's datapoints are in purple and Trial 2's in grey}}
+    \label{fig:quadreg}
+\end{figure}
+
+\section{Discussion}
+
+\subsection{Trajectory Regression}
+
+\begin{table}
+    \centering
+    \resizebox{\textwidth}{!}{%
+        \begin{tabular}{l|c|c|c|c|c|c}
+            \textbf{Model} &
+            \textbf{\qty{0}{\degree}} &
+            \textbf{\qty{10}{\degree}} &
+            \textbf{\qty{20}{\degree}} &
+            \textbf{\qty{30}{\degree}} &
+            \textbf{\qty{40}{\degree}} &
+            \textbf{\qty{45}{\degree}} \\
+            \hline
+            $\hat{y}_1$ &
+            $\serr=-1.306$&
+            $\serr=-5.648$&
+            $\serr=-23.93$&
+            $\serr=-25.15$&
+            $\serr=-53.42$&
+            $\serr=-39.57$\\
+            \hline
+            $\hat{y}_2$ &
+            $q_2=-0.005083$ &
+            $q_2=-0.007665$ &
+            $q_2=-0.01103$ &
+            $q_2=-0.0150425$ &
+            $q_2=-0.01985$ &
+            $q_2=-0.02280$ \\
+            &$\serr=0.7139$&
+            $\serr=0.8932$&
+            $\serr=0.6037$&
+            $\serr=0.6891$&
+            $\serr=0.1764$&
+            $\serr=0.2138$\\
+            \hline
+            $\hat{y}_3$ &
+            $q_3=0.0002535$ &
+            $q_3=-0.0001481$ &
+            $q_3=0.0001502$ &
+            $q_3=8.330\times10^{-5}$ & %0.00008330
+            $q_3=0.0003058$ &
+            $q_3=0.0003487$ \\
+            &$q_2=-0.01190$ &
+            $q_2=-0.002639$ &
+            $q_2=-0.01658$ &
+            $q_2=-0.01824$ &
+            $q_2=-0.03160$ &
+            $q_2=-0.03620$ \\
+            &$\serr=0.8062$&
+            $\serr=0.9439$&
+            $\serr=0.7603$&
+            $\serr=0.7192$&
+            $\serr=0.6594$&
+            $\serr=0.5672$\\
+            \hline
+            $\hat{y}_4$ &
+            $q_4=3.668\times10^{-5}$ &
+            $q_4=1.764\times10^{-5}$ &
+            $q_4=8.601\times10^{-6}$ &
+            $q_4=-5.441\times10^{-6}$ &
+            $q_4=-1.414\times10^{-5}$ &
+            $q_4=-1.900\times10^{-5}$ \\
+            &$q_3=-0.001508$ &
+            $q_3=-0.001188$ &
+            $q_3=-0.0004212$ &
+            $q_3=0.0004519$ &
+            $q_3=0.001264$ &
+            $q_3=0.001636$ \\
+            &$q_2=0.008278$ &
+            $q_2=0.01196$ &
+            $q_2=-0.007511$ &
+            $q_2=-0.024165$ &
+            $q_2=-0.04699$ &
+            $q_2=-0.0569$ \\
+            &$\serr=0.8499$&
+            $\serr=0.9809$&
+            $\serr=0.7974$&
+            $\serr=0.7268$&
+            $\serr=0.7207$&
+            $\serr=0.6294$\\
+            \hline
+            $\hat{y}_5$ &
+            $q_5=-5.0637\times10^{-6}$ &
+            $q_5=7.562\times10^{-7}$ &
+            $q_5=1.470\times10^{-6}$ &
+            $q_5=3.470\times10^{-6}$ &
+            $q_5=3.512\times10^{-6}$ &
+            $q_5=5.302\times10^{-6}$ \\
+            &$q_4=0.0003744$ &
+            $q_4=-4.529\times10^{-5}$ &
+            $q_4=-0.0001279$ &
+            $q_4=-0.0003248$ &
+            $q_4=-0.0003375$ &
+            $q_4=-0.0005070$ \\
+            &$q_3=-0.008719$ &
+            $q_3=0.0004815$ &
+            $q_3=0.003601$ &
+            $q_3=0.009738$ &
+            $q_3=0.01066$ &
+            $q_3=0.01583$ \\
+            &$q_2=0.05721$ &
+            $q_2=-0.01917$ &
+            $q_2=-0.04458$ &
+            $q_2=-0.1081$ &
+            $q_2=-0.1320$ &
+            $q_2=-0.1851$ \\
+            &$\serr=0.8939$&
+            $\serr=0.9866$&
+            $\serr=0.8820$&
+            $\serr=0.9132$&
+            $\serr=0.9483$&
+            $\serr=0.9211$\\
+        \end{tabular}%
+    }
+    \caption{Data's Fit with Various $\hat{y}_n$ Regressions.\\\textit{The units of $q_n$ are $\si{\inch^{1-n}}$.}}
+    \label{tab:regtable}
+\end{table}
+
+Plotted below is the $\serr$ as higher $n$ed $\hat{y}_n$ regressions were used. Note that to save space with $\hat{y}_1$'s enormous $\serr$ values, any $\serr$ value less than 0 has been transformed to $1+\frac{\arctan(\serr-1)}{\qty{45}{\degree}}+1$. Gridlines have been drawn betwixt the points to ease in viewing.\\
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{RegressionStrengths.png}
+    \caption{Plot of Angle ($\theta$) and $n$ Value (z) versus $\serr$ from $\hat{y}_n$ (r).}
+    \label{fig:regression-strengths}
+\end{figure}
+
+\begin{proposition}\label{prop:convevd}
+    $\Der{x^2}{^2y}\neq0$.
+\end{proposition}
+\begin{proof}
+    Let a T-test upon a single sample be conducted at $\alpha=0.05$. Assume no correlation between $q_2\not\propto\theta$. The sample shall be all six $q_2$ values found in $\hat{y_2}$ regardless of $\theta$. State the hypotheses:\\
+    $$H_0:\frac{d^2y}{dx^2}=0,\quad H_A:\frac{d^2y}{dx^2}\neq0$$
+    $q_2$ is but a multiple of $\Der{y^2}{^2x}$ and mean and standard deviation linearly scale; thus, hence-begotten conclusions would apply to both $q_2$ \textit{and} $\Der{y^2}{^2x}$, allowing use of the following to ease statistical testing:\\
+    $$H_0\iff(q_2=0),\quad H_A\iff(q_2\neq0)$$
+    Calculate the mean, standard deviation, and degrees of freedom:\\
+    $$
+        \overline{x}=\qty{-0.01358}{\inch^{-1}},\quad s=\qty{0.006930}{\inch^{-1}},\quad\nu=6-1=5\\
+    $$
+    Obtain the t-statistic and p-value:\\
+    $$t=-4.7992,\quad p=0.004890,\quad p\le\alpha\therefore\text{reject}\,H_0$$
+    Convincing evidence is had that $\frac{d^2y}{dx^2}\neq0$ in my trials.
+\end{proof}
+
+\begin{proposition}\label{prop:noconvevd}
+    $\frac{d^3y}{dy^3}=0$.
+\end{proposition}
+\begin{proof}
+    Let a T-test upon a single sample be conducted at $\alpha=0.05$. Assume $q_3\not\propto\theta$. The sample shall be all six $q_3$ values found in $\hat{y_3}$ regardless of $\theta$. State the hypotheses:\\
+    $$H_0:\frac{d^3y}{dx^3}=0,\quad H_A:\frac{d^3y}{dx^3}\neq0$$
+    $q_3$ is but a multiple of $\Der{y^3}{^3x}$ and mean and standard deviation linearly scale; thus, hence-begotten conclusions would apply to both $q_2$ \textit{and} $\Der{y^3}{^3x}$, allowing use of the following to ease statistical testing:\\
+    $$H_0\iff(q_2=0),\quad H_A\iff(q_2\neq0)$$
+    Calculate the mean, standard deviation, and degrees of freedom:\\
+    $$\overline{x}=\qty{0.0001656}{\inch^{-2}},\quad s=\qty{0.0001824}{\inch^{-2}},\quad\nu=6-1=5$$
+    Obtain the t-statistic and p-value:\\
+    $$t=2.224,\quad p=0.07678,\quad p\gt\alpha\therefore\text{fail to reject}\,H_0$$
+    Convincing evidence is not had that $\frac{d^3y}{dx^3}\neq0$ in my trials.
+\end{proof}
+
+$\frac{d^3y}{dx^3}$ therefore bore no impact upon the marbles' trajectories in my trials. Since 0's derivative is 0, the test need not be rerun for even-higher order derivatives. However, from Proposition~\ref{prop:convevd}'s result, we need not neglect $\hat{y}$.\\
+
+\begin{comment}
+\begin{proposition}
+    OLD: $\Der{^2y}{^2x}\neq0$.
+\end{proposition}
+\begin{proof}
+    Let a one-sample T-test be conducted. Assume that $q_2$ and launch angle are uncorrelated. The sample shall consist of all six of the $q_2$ values found in the model $\hat{y_2}$ for each $\theta$.\\
+    Since standard deviation and mean scale linearly under positive scalar multiplication, the coefficient on the true derivative being different is not to fret about; the $p$ value thence obtained would be the same.\\
+    Calculate the mean, standard deviation, and degrees of freedom:\\
+    $
+        \overline{x}=\qty{-0.01358}{\inch^{-1}}\\
+        s=\qty{0.006930}{\inch^{-1}}\\
+        \nu=6-1=5\\
+    $
+    Let $\alpha=0.05$.\\
+    State the hypotheses:\\
+    $$H_0:\,\Der{^2x}{^2y}=0$$
+    $$H_A:\,\Der{^2x}{^2y}\neq0$$
+    $$t=-4.7992$$
+    Hence $p=0.004890$ is gotten, and since $0.004890<\alpha$, we reject $H_0$; there is convincing evidence that $\Der{^2x}{^2y}$ not equal $0$.
+\end{proof}
+
+\begin{proposition}
+    $\Der{^3x}{^3y}=0$.
+\end{proposition}
+\begin{proof}
+    Let a one-sample T-test be conducted. Assume that $q_3$ and launch angle are uncorrelated. The sample shall consist of all six of the $q_3$ values found in the model $\hat{y_3}$ for each $\theta$.\\
+    Calculate the mean, standard deviation, and degrees of freedom:\\
+    $
+        \overline{x}=\frac{0.0002535-0.0001481+0.0001502+8.330\times10^{-5}+0.0003058+0.0003487}{6}\\
+        \overline{x}=\qty{0.0001656}{\inch^{-2}}\\
+        s=\qty{0.0001824}{\inch^{-2}}\\
+        \nu=6-1=5\\
+    $
+    Let $\alpha=0.05$.\\
+    State the hypotheses:\\
+    $$H_0:\,\Der{^3x}{^3y}=0$$
+    $$H_A:\,\Der{^3x}{^3y}\neq0$$
+    Calculate the t-statistic:\\
+    $$t=2.224$$
+    Hence $p=0.07678$ is gotten, and since $0.07678>\alpha$, there is a failure to reject $H_0$; there indeed is convincing evidence that $\Der{^3x}{^3y}=0$.
+\end{proof}
+\end{comment}
+
+\begin{heuristic}
+    The optimal regression choice is a $\hat{y_2}$-based quadratic regression, following Proposition~\ref{prop:convevd}'s and Proposition~\ref{prop:noconvevd}'s results.
+\end{heuristic}
+
+\subsection{Expected Trajectories}
+
+Calculus can generate expected formulae for the trajectory for different angles, and then generate $\serr$s of these in comparison to the raw data. 
+
+\begin{proposition}
+    The altitude above the table of a marble launched at angle $\theta$ from the setup ought to be $-\frac{193x^2}{v_0^2}\sec^2(\theta)+x\tan(\theta)+h_i(\theta)$.
+\end{proposition}
+\begin{proof}
+    Let $x_0=0$ and $y_0=h_i(\theta)$. Known it is that $a_y=\qty{-386}{\inch\cdot\second^{-2}}=-g$.\\
+    $
+        \overrightarrow{a}=\langle0,-386\rangle\\
+        \overrightarrow{v}=\langle v_0\cos(\theta),-386t+v_0\sin(\theta)+h_i(\theta)\rangle,t\ge0\\
+        \overrightarrow{r}=\langle v_0\cos(\theta)t,-193t^2+v_0\sin(\theta)t+h_i(\theta)\rangle\\
+        t=\frac{x}{v_0\cos(\theta)}=\frac{\sec(\theta)}{v_0}x\\
+        y=-\frac{193\sec^2(\theta)}{v_0^2}x^2+v_0\frac{\tan(\theta)}{v_0}x+h_i(\theta)\\
+        y=-\frac{193\sec^2(\theta)}{v_0^2}x^2+\tan(\theta)x+h_i(\theta)\\
+        y=-\frac{193x^2}{v_0^2}\sec^2(\theta)+x\tan(\theta)+h_i(\theta)
+    $
+\end{proof}
+
+Let us now take $\nabla{y(x,\theta)}$:\\
+$
+    \frac{\partial{y}}{\partial{x}}=-\frac{386\sec^2(\theta)}{v_0^2}x+\tan(\theta)\\
+    \frac{\partial{y}}{\partial{\theta}}=-\frac{386x^2}{v_0^2}2\sec^2(\theta)\tan(\theta)+x\sec^2(\theta)\\
+    \nabla{y(x,\theta)}=\langle-\frac{386\sec^2(\theta)}{v_0^2}x+\tan(\theta),-\frac{386x^2}{v_0^2}2\sec^2(\theta)\tan(\theta)+x\sec^2(\theta)\rangle
+$
+\begin{comment}
+\begin{proposition}
+    The altitude above the table of a marble launched at angle $\theta$ from the setup ought to be $-\frac{193}{v_{0}^2}\sec^2(\theta)x^2+\frac{v_{0}}{v_{0}}\tan(\theta)x+h_i(\theta)$, wherein $v_{0}$ denotes $\overrightarrow{v}$'s $x$-component at $t=0$ and $v_{0}$ likewise for the $y$-component.
+\end{proposition}
+\begin{proof}
+    Let the beginning $x$ position be $0$ and the beginning $y$ position be the aforedescribed $h_i(\theta)$, wherein $\theta$ is the launch angle, a constant. $a_y=\qty{-386}{\inch}\cdot\si{\second}^{-1}=g$. $x$ refers to the displacement vector's first component; $y$ is its second component.\\
+    $
+        \overrightarrow{a}=\langle0,-386\rangle\\
+        \overrightarrow{v}=\langle v_0\cos(\theta),-386t+v_0\sin(\theta)\rangle,\,t\ge0\\
+        \overrightarrow{r}=\langle v_0\cos(\theta)t,-193t^2+v_0\sin(\theta)t+h_i(\theta)\rangle\\
+        t=\frac{x}{v_0\cos(\theta)}=\frac{\sec(\theta)}{v_0}x\\
+        y=-\frac{193\sec^2(\theta)}{v_0^2}x^2+v_0\frac{\sin(\theta)\sec(\theta)}{v_0}x+h_i(\theta)\\
+        y=-\frac{193}{v_0^2}\sec^2(\theta)x^2+\tan(\theta)x+h_i(\theta)\\
+    $
+\end{proof}
+
+Let us now take $\nabla y(x,\theta)$:\\
+$
+    y=-\frac{193}{v_0^2}\sec^2(\theta)x^2+\tan(\theta)x+h_i(\theta)\\
+    \pd{\theta}{y}y(x,\theta)=-\frac{193}{v_0^2}2\sec^2(\theta)\tan(\theta)x^2+\sec^2(\theta)x\\
+    \pd{x}{y}y(x,\theta)=-\frac{386}{v_0^2}\sec^2(\theta)x+\tan(\theta)\\
+    \nabla y(x,\theta)=\langle-\frac{193}{v^2}2\sec^2(\theta)\tan(\theta)x^2+\sec^2(\theta)x,-\frac{386}{v^2}\sec^2(\theta)x+\tan(\theta)\rangle\\
+$
+\end{comment}
+
+Ideally, if the regression were 100\% accurate, $q_2=-\frac{193}{v^2}\sec^2(\theta)$. Let us obtain $\Der{\theta}{q_2}$.\\
+
+$
+    q_2=-\frac{193}{v_0^2}\sec^2(\theta)\\
+    \Der{\theta}{q_2}=-\frac{386}{v_0^2}\sec^2(\theta)\tan(\theta)\\
+$
+
+Since $v$ is approximately constant for all angles due to the nature of how the launcher was set up, we can do a secant slope approximation to interpolate an estimation of the empirical regressed $\Der{\theta}{q_2}$.\\
+
+$
+    \begin{array}{c||c|c|c|c|c|c}
+        \theta\,(\si{\degree}) & 0 & 10 & 20 & 30 & 40 & 45\\
+        \hline
+        q_2\,(\si{\inch^{-1}}) & -0.005083 & -0.007665 & -0.01103 & -0.0150425 & -0.01985 & -0.02280 \\
+    \end{array}\\
+    \therefore\\
+    \begin{array}{c||c|c|c|c|c|c}
+         \theta\,(\si{\degree}) & 5 & 15 & 25 & 35 & 42.5 \\
+         \hline
+         \Der{\theta}{{q_2}_\text{approx.}} & \frac{-0.007665+0.005083}{10-0} & \frac{-0.01103+0.007665}{20-10} & \frac{-0.0150425+0.01103}{30-20} & \frac{-0.01985+0.0150425}{40-30} & \frac{-0.02280+0.01985}{45-40} \\
+         (\si{\inch^{-1}\cdot\degree^{-1}})& -0.0002582 & -0.0003365 & -0.0004013 & -0.0004808 & -0.0005900\\
+    \end{array}\\
+$
+
+Let a regression be used to model $\Der{\theta}{q^2}$. A regression $\hat{\Der{\theta}{{q_2}_\text{approx}}}\sim-\frac{386}{\left(v+\si{\inch\cdot\second^{-1}}k\sin\left(\left|\frac{\pi}{180}x\right|\right)\right)^{2}}\sec^{2}\left(\frac{\pi}{180}x\right)\tan\left(\frac{\pi}{180}x\right)$, the additional $k$ parameter to show uncertainty. Thus, $v=\qty{265.13352}{\inch\cdot\second^{-1}}$ and $k=1149.84962$, with $\serr=0.9918$.\\
+
+This is plotted alongside the data points themselves below:\\
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{trajectory graphs/stuff.png}
+    \caption{$q_2$'s Rate of Change with Respect to $\theta$.}
+    \label{fig:secder}
+\end{figure}
+
+It is forthwith seen that as the launcher becomes angled at an angle increasing towards \qty{90}{\degree}, $q_2$, and through the power rule also the second derivative of the marble's trajectory's vertical motion with respect to its horizontal motion, tends to decrease.\\
+
+\subsection{Limitations}
+
+There were a few limitations to my setup and experimental design that may have contributed to greater experimental error. One example is the fact that a mere two trials were done for each launch angle $\theta$ for each distance; perfoming a greater number would have been advantageous in forming a regression model. Another limitation is that heights were measured only at a limited number of discrete points, rather than be continuously recorded on video. Yet another is the neglect towards air resistance in the calculations, which assume a perfect vacuum wherein no other forces besides the downwards gravitational pull exist.\\
+
+A potential limitation in regard to the statistical modeling is the fact that the regression models do not take into account that there may have been slight errors in meting the heights and angles precisely, the former of which especially could have been remedied had a video been taken. Indeed, for $\theta=\qty{40}{\degree}$, $\hat{y_2}$'s $R^2$ is a measly $0.1764$, which indubitably shows some degree of hit height mismeting and/or angle mismeting.\\
+
+
+\section{Conclusion}
+
+In the experiment, a marble's launch angle's effect on its trajectory's concavity was investigated. Upholding 
+
+Herein, a marble's launch angle's effect on its trajectory was investigated. Upholding the projectile equations assuming constant acceleration and zero acceleration in the horizontal direction, a quadratic regression was found to be best at modeling the marble's trajectory for various launch angles $\theta$. It was shown that with the increase in launch angle there also came an increase in the regression coefficient $q_2$'s magnitude. Unfortunately, the results do not perfectly conform to the standard projectile motion equations, for some mismetings could very well have happened, and there were only two trials per launch angle-distance before launcher pair. All in all, under constant acceleration and negligible air resistance, the experiment shows a general agreement with the scientific consensus that projectile motion is approximately parabolic.
+
+\section{Acknowledgements}
+
+I would like to thank Dr. Dennis Evangelista for providing guidance as well as the additional materials (such as the textbook) he gave that allowed this lab to be done.
+
+\bibliography{references}
+\end{document}
